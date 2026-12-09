@@ -1,82 +1,89 @@
+const plans = document.getElementById("plans");
+const membership = document.getElementById("myMembership");
+
 window.getPlans = async function () {
-    try {
-        const response = await fetch(`${API}/plans`, {
-            credentials: "include"
-        });
+    const response = await fetch(`${API}/plans`);
+    const data = await response.json();
 
-        const data = await response.json();
-
-        const plansDiv = document.getElementById("plans");
-
-        if (!response.ok) {
-            plansDiv.innerHTML = `<p>${data.message}</p>`;
-            return;
-        }
-
-        plansDiv.innerHTML = "";
-
-        if (data.data.length === 0) {
-            plansDiv.innerHTML = `
-                <p class="text-muted">
-                    No membership plans are available yet.
-                </p>
-            `;
-            return;
-        }
-
-        data.data.forEach((plan) => {
-            plansDiv.innerHTML += `
-                <div class="col-md-4 mb-3">
-                    <div class="card p-3">
-                        <h3>${plan.name}</h3>
-
-                        <p>Price: ${plan.price}</p>
-
-                        <p>Duration: ${plan.duration_months} months</p>
-
-                        <button
-                            class="btn btn-success mt-2"
-                            onclick="joinPlan(${plan.id})"
-                        >
-                            Join Plan
-                        </button>
-                    </div>
-                </div>
-            `;
-        });
-    } catch (error) {
-        console.error(error);
-
-        document.getElementById("plans").innerHTML =
-            "<p>Could not connect to the backend.</p>";
+    if (!response.ok) {
+        plans.innerHTML = `<p>${data.message}</p>`;
+        return;
     }
+
+    plans.innerHTML = data.data.map((plan) => `
+        <div class="col-md-4 mb-3">
+            <div class="card p-3">
+                <h3>${plan.name}</h3>
+                <p>Price: ${plan.price}</p>
+                <p>Duration: ${plan.duration_months} months</p>
+
+                <button class="btn btn-success"
+                    onclick="joinPlan(${plan.id})">
+                    Join Plan
+                </button>
+            </div>
+        </div>
+    `).join("");
 };
 
 window.joinPlan = async function (planId) {
-    try {
-        const response = await fetch(`${API}/memberships`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            credentials: "include",
-            body: JSON.stringify({
-                plan_id: planId
-            })
-        });
+    const response = await fetch(`${API}/memberships`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        credentials: "include",
+        body: JSON.stringify({
+            plan_id: planId
+        })
+    });
 
-        const data = await response.json();
+    const data = await response.json();
+    alert(data.message);
+};
 
-        if (!response.ok) {
-            alert(data.message);
-            return;
-        }
+window.getMyMembership = async function () {
+    const response = await fetch(`${API}/memberships/my`, {
+        credentials: "include"
+    });
 
-        alert("Membership created successfully");
-    } catch (error) {
-        console.error(error);
-        alert("Could not connect to the backend");
+    const data = await response.json();
+
+    if (!response.ok) {
+        membership.innerHTML = `<p>${data.message}</p>`;
+        return;
     }
+
+    membership.innerHTML = data.data.map((item) => `
+        <div class="card p-3 mx-auto mb-3" style="max-width: 500px;">
+            <h3>${item.plan_name}</h3>
+            <p>Price: ${item.price}</p>
+            <p>Start date: ${item.start_date}</p>
+            <p>Expiry date: ${item.expiry_date}</p>
+            <p>Status: ${item.status}</p>
+
+            <button class="btn btn-warning"
+                onclick="payMembership(${item.id})">
+                Pay Now
+            </button>
+        </div>
+    `).join("");
+};
+
+window.payMembership = async function (membershipId) {
+    const response = await fetch(`${API}/payments`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        credentials: "include",
+        body: JSON.stringify({
+            membership_id: membershipId
+        })
+    });
+
+    const data = await response.json();
+    alert(data.message);
 };
 
 window.logout = async function () {
