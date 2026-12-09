@@ -1,5 +1,6 @@
 const plans = document.getElementById("plans");
 const membership = document.getElementById("myMembership");
+const checkIns = document.getElementById("checkIns");
 
 window.getPlans = async function () {
     const response = await fetch(`${API}/plans`);
@@ -17,8 +18,10 @@ window.getPlans = async function () {
                 <p>Price: ${plan.price}</p>
                 <p>Duration: ${plan.duration_months} months</p>
 
-                <button class="btn btn-success"
-                    onclick="joinPlan(${plan.id})">
+                <button
+                    class="btn btn-success"
+                    onclick="joinPlan(${plan.id})"
+                >
                     Join Plan
                 </button>
             </div>
@@ -62,9 +65,18 @@ window.getMyMembership = async function () {
             <p>Expiry date: ${item.expiry_date}</p>
             <p>Status: ${item.status}</p>
 
-            <button class="btn btn-warning"
-                onclick="payMembership(${item.id})">
+            <button
+                class="btn btn-warning mb-2"
+                onclick="payMembership(${item.id})"
+            >
                 Pay Now
+            </button>
+
+            <button
+                class="btn btn-success"
+                onclick="checkIn()"
+            >
+                Check In
             </button>
         </div>
     `).join("");
@@ -84,6 +96,34 @@ window.payMembership = async function (membershipId) {
 
     const data = await response.json();
     alert(data.message);
+};
+
+window.checkIn = async function () {
+    const response = await fetch(`${API}/check-ins`, {
+        method: "POST",
+        credentials: "include"
+    });
+
+    const data = await response.json();
+    alert(data.message);
+};
+
+window.getMyCheckIns = async function () {
+    const response = await fetch(`${API}/check-ins/my`, {
+        credentials: "include"
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        checkIns.innerHTML = `<p>${data.message}</p>`;
+        return;
+    }
+
+    checkIns.innerHTML = `
+        <h3>My Check-ins</h3>
+        <p>Total check-ins: ${data.data.length}</p>
+    `;
 };
 
 window.logout = async function () {
