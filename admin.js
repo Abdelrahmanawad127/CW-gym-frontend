@@ -1,5 +1,6 @@
 const plans = document.getElementById("plans");
 const message = document.getElementById("message");
+const form = document.getElementById("planForm");
 
 async function loadPlans() {
     const response = await fetch(`${API}/plans`, {
@@ -24,8 +25,12 @@ async function loadPlans() {
     `).join("");
 }
 
-document.getElementById("planForm").addEventListener("submit", async event => {
+form.addEventListener("submit", async event => {
     event.preventDefault();
+
+    const planName = document.getElementById("name").value;
+    const planPrice = document.getElementById("price").value;
+    const planDuration = document.getElementById("duration").value;
 
     const response = await fetch(`${API}/plans`, {
         method: "POST",
@@ -34,17 +39,18 @@ document.getElementById("planForm").addEventListener("submit", async event => {
         },
         credentials: "include",
         body: JSON.stringify({
-            name: name.value,
-            price: price.value,
-            duration_months: duration.value
+            name: planName,
+            price: Number(planPrice),
+            duration_months: Number(planDuration)
         })
     });
 
     const data = await response.json();
+
     message.textContent = data.message;
 
     if (response.ok) {
-        event.target.reset();
+        form.reset();
         loadPlans();
     }
 });
